@@ -688,7 +688,7 @@ VerticalScrollBarVisibility="Auto"
                                              Text="{Binding MilSpecialty, UpdateSourceTrigger=PropertyChanged}" />
                                 </StackPanel>
                                 <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,14,0,0">
-                                    <TextBlock Text="Годность к военной службе" Margin="0,0,0,6" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Text="Категория годности" Margin="0,0,0,6" Foreground="{StaticResource TextSecondaryBrush}" />
                                     <TextBox Style="{StaticResource SearchTextBoxStyle}"
                                              MinHeight="50"
                                              Height="Auto"

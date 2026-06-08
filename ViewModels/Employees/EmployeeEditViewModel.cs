@@ -198,10 +198,11 @@ public sealed class EmployeeEditViewModel : ValidatableViewModelBase
 
     public string Category
     {
-        get => _category;                    
+        get => _category;
         set
         {
             if (!SetProperty(ref _category, value)) return;
+            ValidateCategory();
             RaiseMainSectionStatus();
         }
     }
@@ -279,19 +280,19 @@ public sealed class EmployeeEditViewModel : ValidatableViewModelBase
     public string DiplomaSpecialty
     {
         get => _diplomaSpecialty;
-        set { if (SetProperty(ref _diplomaSpecialty, value)) RaiseMainSectionStatus(); }
+        set { if (!SetProperty(ref _diplomaSpecialty, value)) return; ValidateDiplomaSpecialty(); RaiseMainSectionStatus(); }
     }
 
     public string DiplomaQualification
     {
         get => _diplomaQualification;
-        set { if (SetProperty(ref _diplomaQualification, value)) RaiseMainSectionStatus(); }
+        set { if (!SetProperty(ref _diplomaQualification, value)) return; ValidateDiplomaQualification(); RaiseMainSectionStatus(); }
     }
 
     public string MainProfession
     {
         get => _mainProfession;
-        set { if (SetProperty(ref _mainProfession, value)) RaiseMainSectionStatus(); }
+        set { if (!SetProperty(ref _mainProfession, value)) return; ValidateMainProfession(); RaiseMainSectionStatus(); }
     }
     public int? SpecialtyExperienceYears
     {
@@ -314,13 +315,13 @@ public sealed class EmployeeEditViewModel : ValidatableViewModelBase
     public string LastWorkPlace
     {
         get => _lastWorkPlace;
-        set { if (SetProperty(ref _lastWorkPlace, value)) RaiseMainSectionStatus(); }
+        set { if (!SetProperty(ref _lastWorkPlace, value)) return; ValidateLastWorkPlace(); RaiseMainSectionStatus(); }
     }
 
     public string LastWorkPosition
     {
         get => _lastWorkPosition;
-        set { if (SetProperty(ref _lastWorkPosition, value)) RaiseMainSectionStatus(); }
+        set { if (!SetProperty(ref _lastWorkPosition, value)) return; ValidateLastWorkPosition(); RaiseMainSectionStatus(); }
     }
 
     public DateTime? LastWorkDismissalDate
@@ -332,7 +333,7 @@ public sealed class EmployeeEditViewModel : ValidatableViewModelBase
     public string LastWorkDismissalReason
     {
         get => _lastWorkDismissalReason;
-        set { if (SetProperty(ref _lastWorkDismissalReason, value)) RaiseMainSectionStatus(); }
+        set { if (!SetProperty(ref _lastWorkDismissalReason, value)) return; ValidateLastWorkDismissalReason(); RaiseMainSectionStatus(); }
     }
 
     public DateTime? ContractEndDate
@@ -344,7 +345,7 @@ public sealed class EmployeeEditViewModel : ValidatableViewModelBase
     public string AdditionalInfo
     {
         get => _additionalInfo;
-        set { if (SetProperty(ref _additionalInfo, value)) RaiseMainSectionStatus(); }
+        set { if (!SetProperty(ref _additionalInfo, value)) return; ValidateAdditionalInfo(); RaiseMainSectionStatus(); }
     }
 
     public bool IsMainSectionFullyFilled =>
@@ -724,6 +725,69 @@ public sealed class EmployeeEditViewModel : ValidatableViewModelBase
         ValidateAll();
         if (HasErrors) return;
 
+        // AppointmentTransfer: NOT NULL — Date
+        if (AppointmentItems.Any(a => !a.Date.HasValue))
+        {
+            MessageBox.Show(
+                "В разделе «Перемещения/Назначения» не заполнена дата — это обязательное поле.",
+                "Незаполненные поля", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // AttestationRecord: NOT NULL — Date
+        if (AttestationItems.Any(a => !a.Date.HasValue))
+        {
+            MessageBox.Show(
+                "В разделе «Аттестация» не заполнена дата — это обязательное поле.",
+                "Незаполненные поля", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // QualificationUpgrade: NOT NULL — StartDate, CertificateDate
+        if (QualificationUpgradeItems.Any(q => !q.StartDate.HasValue || !q.CertificateDate.HasValue || !q.EndDate.HasValue))
+        {
+            MessageBox.Show(
+                "В разделе «Повышение квалификации» не заполнена: дата начала, дата окончания, дата свидетельства — это обязательные поля.",
+                "Незаполненные поля", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // RetrainingRecord: NOT NULL — StartDate, DiplomaDate
+        if (RetrainingItems.Any(r => !r.StartDate.HasValue || !r.DiplomaDate.HasValue || !r.EndDate.HasValue))
+        {
+            MessageBox.Show(
+                "В разделе «Переподготовка» не заполнены: дата начала, дата окончания, дата диплома — это обязательные поля.",
+                "Незаполненные поля", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // FamilyMember: NOT NULL — LastName, FirstName
+        if (FamilyMembers.Any(m => string.IsNullOrWhiteSpace(m.LastName) || string.IsNullOrWhiteSpace(m.FirstName)))
+        {
+            MessageBox.Show(
+                "В разделе «Состав семьи» не заполнена фамилия или имя — это обязательные поля.",
+                "Незаполненные поля", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // EducationRecord: NOT NULL — EducationLevelId (FK)
+        if (EducationItems.Any(e => e.EducationLevel == null))
+        {
+            MessageBox.Show(
+                "В разделе «Образование» не выбран уровень образования — это обязательное поле.",
+                "Незаполненные поля", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // VacationRecord: NOT NULL — StartDate
+        if (VacationItems.Any(v => !v.StartDate.HasValue || !v.EndDate.HasValue))
+        {
+            MessageBox.Show(
+                "В разделе «Отпуска» не заполнена дата начала или дата окончания — это обязательные поля.",
+                "Незаполненные поля", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         if (_originalEmployee != null)
         {
             var result = MessageBox.Show("Сохранить изменения в карточке сотрудника?", "Подтверждение",
@@ -845,10 +909,88 @@ public sealed class EmployeeEditViewModel : ValidatableViewModelBase
         ValidateIdentificationNumber();
         ValidateIssuedBy();
         ValidatePassportExpiryDate();
+        ValidateDiplomaSpecialty();
+        ValidateDiplomaQualification();
+        ValidateMainProfession();
+        ValidateCategory();
+        ValidateLastWorkPlace();
+        ValidateLastWorkPosition();
+        ValidateLastWorkDismissalReason();
+        ValidateAdditionalInfo();
     }
 
-    private void ValidateLastName() { ClearErrors(nameof(LastName)); if (string.IsNullOrWhiteSpace(LastName)) AddError(nameof(LastName), "Введите фамилию."); }
-    private void ValidateFirstName() { ClearErrors(nameof(FirstName)); if (string.IsNullOrWhiteSpace(FirstName)) AddError(nameof(FirstName), "Введите имя."); }
+    private void ValidateLastName()
+    {
+        ClearErrors(nameof(LastName));
+        if (string.IsNullOrWhiteSpace(LastName))
+            AddError(nameof(LastName), "Введите фамилию.");
+        else if (LastName.Length > 100)
+            AddError(nameof(LastName), "Фамилия не должна превышать 100 символов.");
+    }
+
+    private void ValidateFirstName()
+    {
+        ClearErrors(nameof(FirstName));
+        if (string.IsNullOrWhiteSpace(FirstName))
+            AddError(nameof(FirstName), "Введите имя.");
+        else if (FirstName.Length > 100)
+            AddError(nameof(FirstName), "Имя не должно превышать 100 символов.");
+    }
+    private void ValidateDiplomaSpecialty()
+    {
+        ClearErrors(nameof(DiplomaSpecialty));
+        if (DiplomaSpecialty.Length > 300)
+            AddError(nameof(DiplomaSpecialty), "Специальность по диплому не должна превышать 300 символов.");
+    }
+
+    private void ValidateDiplomaQualification()
+    {
+        ClearErrors(nameof(DiplomaQualification));
+        if (DiplomaQualification.Length > 300)
+            AddError(nameof(DiplomaQualification), "Квалификация по диплому не должна превышать 300 символов.");
+    }
+
+    private void ValidateMainProfession()
+    {
+        ClearErrors(nameof(MainProfession));
+        if (MainProfession.Length > 200)
+            AddError(nameof(MainProfession), "Основная профессия не должна превышать 200 символов.");
+    }
+
+    private void ValidateCategory()
+    {
+        ClearErrors(nameof(Category));
+        if (Category.Length > 100)
+            AddError(nameof(Category), "Категория не должна превышать 100 символов.");
+    }
+
+    private void ValidateLastWorkPlace()
+    {
+        ClearErrors(nameof(LastWorkPlace));
+        if (LastWorkPlace.Length > 300)
+            AddError(nameof(LastWorkPlace), "Последнее место работы не должно превышать 300 символов.");
+    }
+
+    private void ValidateLastWorkPosition()
+    {
+        ClearErrors(nameof(LastWorkPosition));
+        if (LastWorkPosition.Length > 200)
+            AddError(nameof(LastWorkPosition), "Должность не должна превышать 200 символов.");
+    }
+
+    private void ValidateLastWorkDismissalReason()
+    {
+        ClearErrors(nameof(LastWorkDismissalReason));
+        if (LastWorkDismissalReason.Length > 500)
+            AddError(nameof(LastWorkDismissalReason), "Причина увольнения не должна превышать 500 символов.");
+    }
+
+    private void ValidateAdditionalInfo()
+    {
+        ClearErrors(nameof(AdditionalInfo));
+        if (AdditionalInfo.Length > 1000)
+            AddError(nameof(AdditionalInfo), "Дополнительные сведения не должны превышать 1000 символов.");
+    }
     private void ValidateMiddleName() { ClearErrors(nameof(MiddleName)); if (MiddleName.Length > 64) AddError(nameof(MiddleName), "Отчество слишком длинное."); }
     private void ValidateBirthDate() { ClearErrors(nameof(BirthDate)); if (BirthDate > DateTime.Today.AddYears(-14)) AddError(nameof(BirthDate), "Работник должен быть старше 14 лет."); }
     private void ValidateBirthPlace() { ClearErrors(nameof(BirthPlace)); if (BirthPlace.Length > 256) AddError(nameof(BirthPlace), "Место рождения слишком длинное."); }

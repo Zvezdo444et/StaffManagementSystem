@@ -380,7 +380,7 @@ namespace Inspector.Services
                     }
                     row++;
                 }
-
+                
                 worksheet.Columns().AdjustToContents();
                 worksheet.SheetView.FreezeRows(headerRow);
 

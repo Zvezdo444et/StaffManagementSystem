@@ -7,8 +7,10 @@
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         mc:Ignorable="d"
         Title="Кадры ПГЭК — Инспектор"
-        Height="720"
+        Height="600"
         Width="1280"
+        MinHeight="540"
+        MinWidth="1200"
         WindowStartupLocation="CenterScreen">
 
     <Grid>
@@ -43,8 +45,11 @@
                     </StackPanel>
                 </StackPanel>
 
-                <ItemsControl Grid.Row="2" ItemsSource="{Binding NavigationItems}">
-                    <ItemsControl.ItemTemplate>
+                <ScrollViewer Grid.Row="2"
+              VerticalScrollBarVisibility="Auto"
+              HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding NavigationItems}">
+                        <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="0,2">
                                 <Button Content="{Binding Title}"
@@ -93,6 +98,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                </ScrollViewer>
             </Grid>
         </Border>
 

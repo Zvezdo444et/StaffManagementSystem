@@ -53,10 +53,33 @@ public sealed class NotificationsViewModel : ObservableObject
                     });
                 }
             }
+
+            if (emp.ContractEndDate.HasValue)
+            {
+                var daysLeft = (emp.ContractEndDate.Value - DateTime.Today).Days;
+                if (daysLeft <= 7 && daysLeft >= 0)
+                {
+                    Notifications.Add(new Notification
+                    {
+                        Id = Guid.NewGuid(),
+                        Title = "Контракт",
+                        Message = $"{emp.FullName} — срок контракта истекает через {daysLeft} {GetDayWord(daysLeft)} ({emp.ContractEndDate.Value:dd.MM.yyyy})",
+                        Type = "Contract",
+                        RelatedId = emp.Id
+                    });
+                }
+            }
         }
 
         UpdateCounts();
     }
+
+    private static string GetDayWord(int days) => days switch
+    {
+        1 => "день",
+        2 or 3 or 4 => "дня",
+        _ => "дней"
+    };
 
     private void DismissNotification(Notification notification)
     {

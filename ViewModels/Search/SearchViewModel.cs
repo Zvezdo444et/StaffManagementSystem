@@ -200,7 +200,7 @@ public sealed class SearchViewModel : ObservableObject
             new("MilComposition", "Воинский учет", "Состав", SearchFilterType.Text),
             new("MilRank", "Воинский учет", "Воинское звание", SearchFilterType.Text),
             new("MilSpecialty", "Воинский учет", "Военно-учетная специальность", SearchFilterType.Text),
-            new("MilFitnessCategory", "Воинский учет", "Годность к военной службе", SearchFilterType.Text),
+            new("MilFitnessCategory", "Воинский учет", "Категория годности", SearchFilterType.Text),
             new("MilCommissariatName", "Воинский учет", "Название райвоенкомата", SearchFilterType.Text),
             new("MilSpecialNumber", "Воинский учет", "Номер состава на спецучете", SearchFilterType.Text),
 

@@ -245,7 +245,7 @@
                             <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Employee.MilitaryRegistration.AccountingCategory}" FontWeight="Medium" />
                             <TextBlock Grid.Row="5" Grid.Column="0" Text="Воинское звание:" Foreground="{StaticResource TextSecondaryBrush}" />
                             <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Employee.MilitaryRegistration.MilitaryRank}" FontWeight="Medium" />
-                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Годность к военной службе:" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Категория годности:" Foreground="{StaticResource TextSecondaryBrush}" />
                             <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Employee.MilitaryRegistration.FitnessCategory}" FontWeight="Medium" />
                             <TextBlock Grid.Row="7" Grid.Column="0" Text="Номер спецучёта:" Foreground="{StaticResource TextSecondaryBrush}" />
                             <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Employee.MilitaryRegistration.SpecialAccountingNumber}" FontWeight="Medium" />
