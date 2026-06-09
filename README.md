@@ -1,43 +1,144 @@
-# Human Resources Management System (HRMS)
+# Staff Management System (Inspector)
+
+A comprehensive, enterprise-grade Human Resources Management System with a dedicated admin utility for user management.
+
+---
+
+## 📦 Projects
+
+| Project | Description |
+|---|---|
+| **Inspector** | Main HRMS application |
+| **AdminTool** | Standalone utility for managing database users |
+
+---
 
 ## 📝 Overview
 
-This project serves as a comprehensive, enterprise-grade Human Resources Management System (HRMS). Its core purpose is to provide a centralized, single source of truth for managing the entire lifecycle of an employee within an organization. Designed with a focus on robustness, modularity, and detailed data tracking, this application goes far beyond simple record-keeping. It acts as a sophisticated platform for managing professional growth, statutory requirements, and employee welfare.
+This system provides a centralized platform for managing the entire lifecycle of an employee within an organization. Designed with a focus on robustness, modularity, and detailed data tracking, it goes far beyond simple record-keeping — acting as a sophisticated platform for managing professional growth, statutory requirements, and employee welfare.
 
-## ✨ Key Features and Functionality
+---
 
-The strength of this system lies in its depth of coverage, handling a wide array of complex human resources needs:
+## ✨ Key Features
 
 ### 👤 Employee Profile Management
-*   **Comprehensive Records:** Stores complete personal data, including family members, passport information, and detailed military/registration records.
-*   **Qualification Tracking:** Manages an extensive history of professional training and qualifications, allowing users to track the education and skill upgrades over time.
-*   **Appointments & Roles:** Accurately records employment appointments and various roles within the organization.
+- **Comprehensive Records:** Stores complete personal data, including family members, passport information, and detailed military/registration records.
+- **Qualification Tracking:** Manages an extensive history of professional training and qualifications.
+- **Appointments & Roles:** Accurately records employment appointments and various roles within the organization.
 
 ### 🕒 Time & Leave Management
-*   **Leave Tracking:** Provides dedicated views for tracking and managing vacation records, ensuring compliance and transparency.
+- **Leave Tracking:** Dedicated views for tracking and managing vacation records, ensuring compliance and transparency.
 
 ### 🔎 Advanced Search & Reporting
-*   **Intelligent Filtering:** The system includes sophisticated search capabilities, allowing users to filter and locate employees using multiple criteria defined by manageable search parameters.
-*   **Statistical Analysis:** Dedicated service layers (e.g., `IStatisticsService`) calculate and present meaningful organizational statistics, enabling data-driven HR decisions.
-*   **Data Export:** Seamless integration for exporting all viewed data types to external formats for further analysis.
+- **Intelligent Filtering:** Sophisticated search capabilities with multiple criteria.
+- **Statistical Analysis:** Dedicated service layers calculate and present meaningful organizational statistics.
+- **Data Export:** Seamless integration for exporting all viewed data types to external formats.
 
 ### 🛡️ Statutory & Lifecycle Calculations
-*   **Pension Age Calculation:** Features dedicated logic for managing and calculating complex entitlements, such as pension age settings, adhering to configurable organizational rules.
-*   **Searchability:** The entire dataset is designed to be searchable by specific, nuanced parameters, ensuring that finding necessary records is fast and precise.
+- **Pension Age Calculation:** Dedicated logic for managing complex entitlements adhering to configurable organizational rules.
 
-## 💡 Architectural Strengths
+### 🔑 AdminTool
+- Connect to any database via connection string
+- View all users
+- Create new users (login + password with BCrypt hashing)
+- Edit login and role of existing users
+- Change password (in edit form or via quick change)
+- Delete users
+- Role management (if the `Role` column exists in the DB)
 
-We prioritized clean code and scalability, resulting in a highly maintainable and extensible codebase.
+---
 
-*   **Model-View-ViewModel (MVVM) Pattern:** Adopting the MVVM pattern ensures a sharp separation between presentation logic (Views), business process handling (ViewModels), and pure data structure (Models). This makes the UI interchangeable and the business logic easily testable.
-*   **Service Layer Focus:** Business logic is completely abstracted into dedicated services (e.g., `EmployeesService`, `IEmployeeSearchService`). This means core functionality (like searching or calculating) can be updated or replaced independently without touching the presentation layer.
-*   **Dependency Injection Readiness:** The heavy use of interfaces (`IEmployeesService`, `IEmployeeSearchService`, etc.) makes the entire system highly testable and ready for sophisticated dependency injection frameworks, future-proofing the design.
+## 💡 Architecture
+
+- **MVVM Pattern:** Sharp separation between Views, ViewModels, and Models.
+- **Service Layer:** Business logic abstracted into dedicated services (`EmployeesService`, `IEmployeeSearchService`, etc.).
+- **Dependency Injection Ready:** Heavy use of interfaces makes the system highly testable and extensible.
+
+---
 
 ## 🚀 Getting Started
 
-1.  **Prerequisites:** Requires .NET Framework / .NET Core (Specify version if known).
-2.  **Cloning:** Clone the repository: `git clone [repository-url]`
-3.  **Build:** Restore dependencies and build the solution: `dotnet build`
-4.  **Run:** Execute the application: `dotnet run`
+### Prerequisites
+- .NET 8.0
+- SQL Server (Express or higher)
+- Windows x64
+
+### Inspector (Main App)
+
+```powershell
+git clone https://github.com/Zvezdo444et/StaffManagementSystem.git
+cd StaffManagementSystem
+dotnet build
+dotnet run
+```
+
+Place `connection.json` next to the executable:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=YOUR_SERVER;Database=Inspector;Trusted_Connection=True;TrustServerCertificate=True;"
+  }
+}
+```
+
+### AdminTool
+
+```powershell
+cd AdminTool
+dotnet publish AdminTool.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o ./publish
+```
+
+The ready-to-use `AdminTool.exe` will appear in `AdminTool/publish/`. Place `connection.json` next to it with the same format as above.
+
+> The `publish/` folder is excluded from the repository via `.gitignore`.
 
 ---
+
+## 🗄️ Database Setup
+
+### Add Role Support (optional, no DB recreation needed)
+
+Run this SQL script in SSMS or Azure Data Studio:
+
+```sql
+ALTER TABLE Users
+ADD Role NVARCHAR(50) NOT NULL DEFAULT 'user';
+
+UPDATE Users SET Role = 'user' WHERE Role = '' OR Role IS NULL;
+```
+
+After that, restart AdminTool — it will automatically detect the `Role` column and enable role management.
+
+---
+
+## 📁 Repository Structure
+
+```
+StaffManagementSystem/
+├── Data/
+├── Models/
+├── Properties/
+├── Resources/
+├── Services/
+├── ViewModels/
+├── Views/
+├── AdminTool/
+│   ├── AdminTool.csproj
+│   ├── App.xaml / App.xaml.cs
+│   ├── LoginWindow.xaml / .cs
+│   ├── MainWindow.xaml / .cs
+│   ├── connection.json
+│   └── README.md
+├── Inspector.csproj
+├── Inspector.sln
+├── App.xaml
+├── MainWindow.xaml
+└── connection.json
+```
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
