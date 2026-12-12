@@ -1,78 +1,44 @@
-# Staff Management System (Inspector)
+# Staff Management System
 
-A comprehensive, enterprise-grade Human Resources Management System with a dedicated admin utility for user management.
+![.NET](https://img.shields.io/badge/.NET-8-blue?style=flat-square)
+![WPF](https://img.shields.io/badge/WPF-MVVM-orange?style=flat-square)
+![License](https://img.shields.io/github/license/Zvezdo444et/StaffManagementSystem?style=flat-square)
 
----
+Система учёта сотрудников на C# (WPF, .NET 8, MVVM) с базой на SQL Server. Рядом лежит отдельная утилита AdminTool для управления пользователями базы.
 
-## 📦 Projects
+## Что внутри
 
-| Project | Description |
+| Проект | Что это |
 |---|---|
-| **Inspector** | Main HRMS application |
-| **AdminTool** | Standalone utility for managing database users |
+| **Inspector** | Основное приложение — карточки сотрудников, поиск, отчёты |
+| **AdminTools** | Утилита для работы с пользователями базы (логины, пароли, роли) |
 
----
+У обоих проектов свои README внутри папок (`Inspector/README.md`, `AdminTools/README.md`) — про сборку и детали там.
 
-## 📝 Overview
+## Возможности Inspector
 
-This system provides a centralized platform for managing the entire lifecycle of an employee within an organization. Designed with a focus on robustness, modularity, and detailed data tracking, it goes far beyond simple record-keeping — acting as a sophisticated platform for managing professional growth, statutory requirements, and employee welfare.
+- **Карточка сотрудника:** личные данные, члены семьи, паспорт, воинский учёт и регистрация.
+- **Квалификация:** история обучения, переподготовки и аттестаций.
+- **Назначения:** приёмы и переводы, должности и роли внутри организации.
+- **Отпуска:** отдельный раздел учёта отпусков (`VacationRecord`).
+- **Поиск:** фильтры по нескольким параметрам (`IEmployeeSearchService`, параметры поиска задаются списками `SearchParameterDef`).
+- **Статистика:** сервисный слой (`StatisticsService`) считает сводки по организации.
+- **Экспорт:** выгрузка просмотренных данных во внешние форматы (`ExportService`).
+- **Пенсионный возраст:** настройки и расчёт (`PensionAgeSettingsService`) по правилам организации.
 
----
+## AdminTool
 
-## ✨ Key Features
+Отдельный exe для пользователей базы: подключение по строке подключения к любой БД, список пользователей, создание (логин + пароль, хеш BCrypt), редактирование логина и роли, смена пароля, удаление. Если в таблице `Users` есть колонка `Role`, утилита сама её обнаружит и включит управление ролями.
 
-### 👤 Employee Profile Management
-- **Comprehensive Records:** Stores complete personal data, including family members, passport information, and detailed military/registration records.
-- **Qualification Tracking:** Manages an extensive history of professional training and qualifications.
-- **Appointments & Roles:** Accurately records employment appointments and various roles within the organization.
+## Архитектура
 
-### 🕒 Time & Leave Management
-- **Leave Tracking:** Dedicated views for tracking and managing vacation records, ensuring compliance and transparency.
+MVVM: `Views` / `ViewModels` / `Models` в `Inspector`, бизнес-логика — в сервисах (`EmployeesService`, `EmployeeSearchService`, `StatisticsService`, `ExportService`, `AuthService` и др.) за интерфейсами. Доступу к данным — `InspectorDbContext` (EF).
 
-### 🔎 Advanced Search & Reporting
-- **Intelligent Filtering:** Sophisticated search capabilities with multiple criteria.
-- **Statistical Analysis:** Dedicated service layers calculate and present meaningful organizational statistics.
-- **Data Export:** Seamless integration for exporting all viewed data types to external formats.
+## Запуск
 
-### 🛡️ Statutory & Lifecycle Calculations
-- **Pension Age Calculation:** Dedicated logic for managing complex entitlements adhering to configurable organizational rules.
+Требования: .NET 8, SQL Server (LocalDB/Express или выше), Windows x64.
 
-### 🔑 AdminTool
-- Connect to any database via connection string
-- View all users
-- Create new users (login + password with BCrypt hashing)
-- Edit login and role of existing users
-- Change password (in edit form or via quick change)
-- Delete users
-- Role management (if the `Role` column exists in the DB)
-
----
-
-## 💡 Architecture
-
-- **MVVM Pattern:** Sharp separation between Views, ViewModels, and Models.
-- **Service Layer:** Business logic abstracted into dedicated services (`EmployeesService`, `IEmployeeSearchService`, etc.).
-- **Dependency Injection Ready:** Heavy use of interfaces makes the system highly testable and extensible.
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- .NET 8.0
-- SQL Server (Express or higher)
-- Windows x64
-
-### Inspector (Main App)
-
-```powershell
-git clone https://github.com/Zvezdo444et/StaffManagementSystem.git
-cd StaffManagementSystem
-dotnet build
-dotnet run
-```
-
-Place `connection.json` next to the executable:
+Рядом с exe должен лежать `connection.json`:
 
 ```json
 {
@@ -82,24 +48,27 @@ Place `connection.json` next to the executable:
 }
 ```
 
+### Inspector
+
+```powershell
+git clone https://github.com/Zvezdo444et/StaffManagementSystem.git
+cd StaffManagementSystem\Inspector
+dotnet build
+dotnet run
+```
+
 ### AdminTool
 
 ```powershell
-cd AdminTool
+cd AdminTools
 dotnet publish AdminTool.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o ./publish
 ```
 
-The ready-to-use `AdminTool.exe` will appear in `AdminTool/publish/`. Place `connection.json` next to it with the same format as above.
+Готовый `AdminTool.exe` появится в `AdminTools/publish/`, `connection.json` в том же формате кладётся рядом с ним. Папка `publish/` в репозиторий не попадает (`.gitignore`).
 
-> The `publish/` folder is excluded from the repository via `.gitignore`.
+## Роли в базе (необязательно)
 
----
-
-## 🗄️ Database Setup
-
-### Add Role Support (optional, no DB recreation needed)
-
-Run this SQL script in SSMS or Azure Data Studio:
+В SSMS или Azure Data Studio:
 
 ```sql
 ALTER TABLE Users
@@ -108,37 +77,27 @@ ADD Role NVARCHAR(50) NOT NULL DEFAULT 'user';
 UPDATE Users SET Role = 'user' WHERE Role = '' OR Role IS NULL;
 ```
 
-After that, restart AdminTool — it will automatically detect the `Role` column and enable role management.
+После этого AdminTool при следующем запуске сам увидит колонку `Role` и включит управление ролями — базу пересоздавать не надо.
 
----
+## Структура репозитория
 
-## 📁 Repository Structure
-
-```
+```text
 StaffManagementSystem/
-├── Data/
-├── Models/
-├── Properties/
-├── Resources/
-├── Services/
-├── ViewModels/
-├── Views/
-├── AdminTool/
-│   ├── AdminTool.csproj
-│   ├── App.xaml / App.xaml.cs
-│   ├── LoginWindow.xaml / .cs
-│   ├── MainWindow.xaml / .cs
-│   ├── connection.json
+├── Inspector/          # основное WPF-приложение (MVVM)
+│   ├── Data/           # InspectorDbContext
+│   ├── Models/         # Employee, Passport, FamilyMember, VacationRecord, ...
+│   ├── Services/       # EmployeesService, StatisticsService, ExportService, AuthService, ...
+│   ├── ViewModels/
+│   ├── Views/
+│   ├── Inspector.sln
 │   └── README.md
-├── Inspector.csproj
-├── Inspector.sln
-├── App.xaml
-├── MainWindow.xaml
-└── connection.json
+├── AdminTools/         # утилита управления пользователями БД
+│   ├── AdminTool.csproj
+│   ├── App.xaml / LoginWindow.xaml / MainWindow.xaml
+│   └── README.md
+└── LICENSE             # MIT
 ```
 
----
+## Лицензия
 
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE).
+MIT — см. [LICENSE](LICENSE).
