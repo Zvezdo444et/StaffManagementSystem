@@ -1,5 +1,7 @@
 # Staff Management System
 
+**English** | [Русский](README.ru.md)
+
 ![.NET](https://img.shields.io/badge/.NET-8-blue?style=flat-square)
 ![WPF](https://img.shields.io/badge/WPF-MVVM-orange?style=flat-square)
 ![License](https://img.shields.io/github/license/Zvezdo444et/StaffManagementSystem?style=flat-square)
